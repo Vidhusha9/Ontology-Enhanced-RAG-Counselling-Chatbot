@@ -1,0 +1,55 @@
+@prefix : <http://example.org/counsel#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+:Student a owl:Class . :StudentConcern a owl:Class .
+:AcademicConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:WellbeingConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:FinancialConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:SupportResource a owl:Class .
+:GuidanceDocument a owl:Class ; rdfs:subClassOf :SupportResource .
+:ReferralService a owl:Class ; rdfs:subClassOf :SupportResource .
+
+:hasConcern a owl:ObjectProperty ; rdfs:domain :Student ; rdfs:range :StudentConcern .
+:supportedBy a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :ReferralService .
+:recommendsResource a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :GuidanceDocument .
+:requiresReferral a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :ReferralService .
+:relatedTo a owl:ObjectProperty, owl:SymmetricProperty .
+:keyword a owl:DatatypeProperty . :fileName a owl:DatatypeProperty .
+:title a owl:DatatypeProperty . :description a owl:DatatypeProperty .
+:source a owl:DatatypeProperty . :applicableConcern a owl:ObjectProperty .
+:eligibility a owl:DatatypeProperty . :contact a owl:DatatypeProperty .
+
+:DocStudy a :GuidanceDocument ; :title "Study planning" ; :fileName "study_planning.txt" ; :applicableConcern :StudyDifficulty ; :source "Sample guidance" ; :description "Planning study" ; :eligibility "All undergraduates" .
+:DocExam a :GuidanceDocument ; :title "Examination stress" ; :fileName "exam_stress.txt" ; :applicableConcern :ExamStress ; :source "Sample guidance" ; :description "Coping with exams" ; :eligibility "All undergraduates" .
+:DocTime a :GuidanceDocument ; :title "Time management" ; :fileName "time_management.txt" ; :applicableConcern :TimeProblem ; :source "Sample guidance" ; :description "Managing time" ; :eligibility "All undergraduates" .
+:DocAdjust a :GuidanceDocument ; :title "University adjustment" ; :fileName "adjustment.txt" ; :applicableConcern :Adjustment ; :source "Sample guidance" ; :description "Settling in" ; :eligibility "All undergraduates" .
+:DocWell a :GuidanceDocument ; :title "General wellbeing" ; :fileName "wellbeing.txt" ; :applicableConcern :LowMood ; :source "Sample guidance" ; :description "Looking after yourself" ; :eligibility "All undergraduates" .
+:DocMoney a :GuidanceDocument ; :title "Financial concerns" ; :fileName "financial.txt" ; :applicableConcern :MoneyProblem ; :source "Sample guidance" ; :description "Money worries" ; :eligibility "All undergraduates" .
+:DocAdvising a :GuidanceDocument ; :title "Academic advising" ; :fileName "academic_advising.txt" ; :applicableConcern :StudyDifficulty ; :source "Sample guidance" ; :description "Advisor help" ; :eligibility "All undergraduates" .
+:DocServices a :GuidanceDocument ; :title "Support services" ; :fileName "support_services.txt" ; :applicableConcern :LowMood ; :source "Public helpline listings" ; :description "Contacts" ; :eligibility "Anyone" .
+
+:Advisor a :ReferralService ; :title "Academic advisor" ; :contact "Ask your faculty office" .
+:Counsellor a :ReferralService ; :title "University counsellor" ; :contact "Confirm with your faculty office" .
+:StudentAffairs a :ReferralService ; :title "Student affairs office" ; :contact "Confirm with your faculty office" .
+:Helpline1926 a :ReferralService ; :title "National Mental Health Helpline" ; :contact "1926" .
+
+:StudyDifficulty a :AcademicConcern ; :keyword "study", "module", "assignment", "fail", "lecture", "gpa" ; :recommendsResource :DocStudy, :DocAdvising ; :supportedBy :Advisor ; :relatedTo :TimeProblem .
+:ExamStress a :AcademicConcern, :WellbeingConcern ; :keyword "exam", "revision", "test anxiety" ; :recommendsResource :DocExam ; :supportedBy :Counsellor ; :relatedTo :TimeProblem .
+:TimeProblem a :AcademicConcern ; :keyword "time", "deadline", "procrastinat", "schedule" ; :recommendsResource :DocTime ; :supportedBy :Advisor .
+:Adjustment a :WellbeingConcern ; :keyword "lonely", "homesick", "friends", "new to university", "adjust" ; :recommendsResource :DocAdjust ; :supportedBy :Counsellor .
+:LowMood a :WellbeingConcern ; :keyword "sad", "anxious", "stress", "sleep", "hopeless", "depress", "counsel" ; :recommendsResource :DocWell, :DocServices ; :supportedBy :Counsellor ; :requiresReferral :Helpline1926 .
+:MoneyProblem a :FinancialConcern ; :keyword "money", "fees", "financial", "scholarship", "bursary", "loan" ; :recommendsResource :DocMoney ; :supportedBy :StudentAffairs .
+
+# --- Official KDU sources ---
+:CareerConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:CareerGuidance a :ReferralService ; :title "KDU Careers Guidance Unit" ; :contact "units.kdu.ac.lk/career-guidance-unit" .
+:CareerChoice a :CareerConcern ; :keyword "career", "job", "after graduation" ; :recommendsResource :DocKduCareers ; :supportedBy :CareerGuidance .
+
+:DocKduCounsel a :GuidanceDocument ; :title "KDU counselling service" ; :fileName "kdu_counselling.txt" ; :source "https://kdu.ac.lk/facilities-for-students/" ; :description "University counselling" ; :eligibility "KDU students" ; :applicableConcern :LowMood, :Adjustment .
+:DocKduCareers a :GuidanceDocument ; :title "KDU careers guidance" ; :fileName "kdu_careers.txt" ; :source "https://kdu.ac.lk/facilities-for-students/" ; :description "Career support" ; :eligibility "KDU students" ; :applicableConcern :CareerChoice .
+:DocKduMedical a :GuidanceDocument ; :title "KDU medical facilities" ; :fileName "kdu_medical.txt" ; :source "https://kdu.ac.lk/facilities-for-students/" ; :description "Medical support" ; :eligibility "KDU students" ; :applicableConcern :HealthProblem .
+
+:HealthProblem a :WellbeingConcern ; :keyword "doctor", "medical", "sick", "dental" ; :recommendsResource :DocKduMedical .
+:LowMood :recommendsResource :DocKduCounsel .
+:Adjustment :recommendsResource :DocKduCounsel .
